@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reverse-proxy-config
+  namespace: infra
+data:
+  nginx.conf: |
+    events {}
+    http {
+      upstream paperless {
+        server paperless.paperless.svc.cluster.local:80;
+      }
+      upstream homeassistant {
+        server homeassistant.homeassistant.svc.cluster.local:80;
+      }
+      server {
+        listen 8080;
+        location /paperless/ {
+          proxy_pass http://paperless;
+        }
+        location /homeassistant/ {
+          proxy_pass http://homeassistant;
+        }
+      }
+    }
